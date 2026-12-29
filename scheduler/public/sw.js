@@ -1,4 +1,4 @@
-const CACHE_NAME = 'content-desk-shell-v1';
+const CACHE_NAME = 'thods-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -30,11 +30,11 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data?.text() || 'You have a publishing reminder.' }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'Content Desk reminder', {
+  event.waitUntil(self.registration.showNotification(data.title || 'DUM3 S#!T reminder', {
     body: data.body || 'A post is coming up.',
     icon: '/icon.svg',
     badge: '/icon.svg',
-    tag: data.tag || 'content-desk-reminder',
+    tag: data.tag || 'thods-reminder',
     data: { url: data.url || '/' },
     renotify: false,
   }));

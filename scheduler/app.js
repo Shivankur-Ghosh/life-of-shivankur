@@ -13,6 +13,14 @@ let selectedDay = new Date();
 let libraryFilter = 'all';
 let reminderTimer = null;
 let toastTimer = null;
+let assistantConversationId = null;
+let assistantConversations = [];
+let assistantMessages = [];
+let assistantAIReady = null;
+let assistantSending = false;
+let assistantPendingText = '';
+let assistantVoiceOutput = false;
+let assistantSpeechRecognition = null;
 
 let clerk = null;
 let clerkLoadPromise = null;
@@ -128,11 +136,154 @@ function render() {
   updateNav();
   const page = $('#pageContent');
   if (tab === 'today') page.innerHTML = renderToday();
+  if (tab === 'assistant') page.innerHTML = renderAssistant();
   if (tab === 'calendar') page.innerHTML = renderCalendar();
   if (tab === 'library') page.innerHTML = renderLibrary();
   if (tab === 'reminders') page.innerHTML = renderReminders();
   if (tab === 'settings') page.innerHTML = renderSettings();
 }
+
+function assistantTextHTML(value = '') {
+  return String(value).split('**').map((part, index) => index % 2
+    ? '<strong>' + esc(part) + '</strong>'
+    : esc(part)).join('').replaceAll('\\n', '<br>').replaceAll('\n', '<br>');
+}
+function renderAssistantMessage(message) {
+  const isAssistant = message.role === 'assistant';
+  const links = (message.links || []).filter((link) => link.url && String(link.url).startsWith('https://'));
+  return '<article class="assistant-message ' + (isAssistant ? 'assistant' : 'user') + '">' +
+    (isAssistant ? '<div class="assistant-message-mark">B</div>' : '') +
+    '<div class="assistant-message-body"><div class="assistant-message-meta">' + (isAssistant ? 'BLAZE' : 'YOU') + '</div>' +
+    '<div class="assistant-bubble">' + assistantTextHTML(message.content || '') + '</div>' +
+    (links.length ? '<div class="assistant-links">' + links.map((link) => '<a href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(link.title || 'Open link') + ' ↗</a>').join('') + '</div>' : '') +
+    (isAssistant && assistantVoiceOutput ? '<button class="assistant-read" type="button" data-action="assistant-read" data-message="' + esc(message.content || '') + '">▶ Read aloud</button>' : '') +
+    '</div></article>';
+}
+function renderAssistant() {
+  const statusText = assistantAIReady === true
+    ? 'AI model connected · browser tools online'
+    : assistantAIReady === false
+      ? 'Browser tools online · AI model connection pending'
+      : 'Checking assistant services…';
+  const history = assistantConversations.length
+    ? assistantConversations.map((item) => '<button class="assistant-history-item ' + (item.id === assistantConversationId ? 'active' : '') + '" data-assistant-conversation="' + esc(item.id) + '"><span>◷</span><b>' + esc(item.title) + '</b></button>').join('')
+    : '<div class="assistant-history-empty">Your conversations will appear here.</div>';
+  const messages = assistantMessages.length
+    ? assistantMessages.map(renderAssistantMessage).join('')
+    : '<div class="assistant-welcome"><div class="assistant-orbit"><span>B</span></div><div class="section-kicker">BLAZE / YOUR PERSONAL ASSISTANT</div><h2>What are we figuring out?</h2><p>Research something, get a quick answer, work through an idea or ask for help with your creator workflow.</p><div class="assistant-capabilities"><span>✳ Research</span><span>◷ Plan</span><span>⌁ Create</span><span>↗ Explore</span></div></div>';
+  return '<div class="page-title-row assistant-title-row"><div><div class="eyebrow">THE HOUSE OF DUM3 S#!T / INTELLIGENCE</div><h1>BLAZE.</h1><p>A personal assistant for the things you want to get done.</p><div class="assistant-status"><i class="' + (assistantAIReady === true ? 'ready' : '') + '"></i>' + statusText + '</div></div><button class="primary-button" data-action="assistant-new">＋ &nbsp; New chat</button></div>' +
+    '<div class="assistant-layout"><aside class="panel assistant-history-panel"><div class="assistant-history-heading"><div><div class="section-kicker">YOUR SPACE</div><h2>Recent chats</h2></div><span>' + assistantConversations.length + '</span></div><div id="assistantHistory" class="assistant-history-list">' + history + '</div><div class="assistant-history-foot">Your conversations are private to your account.</div></aside>' +
+    '<section class="panel assistant-chat-panel"><div class="assistant-chat-top"><div><b><span class="assistant-pulse"></span> BLAZE / ONLINE</b><small>Browser-native assistant · Manual actions only</small></div><button class="assistant-voice-toggle ' + (assistantVoiceOutput ? 'active' : '') + '" data-action="assistant-voice-output">' + (assistantVoiceOutput ? '◖ Voice replies on' : '◖ Voice replies off') + '</button></div>' +
+    '<div id="assistantMessages" class="assistant-messages">' + messages + (assistantPendingText ? renderAssistantMessage({role:'user',content:assistantPendingText}) : '') + (assistantSending ? '<div class="assistant-thinking"><span></span><span></span><span></span><small>BLAZE is thinking</small></div>' : '') + '</div>' +
+    '<div class="assistant-suggestion-row">' + ['Give me today’s headlines','Weather in Bengaluru','Calculate 12500 / 7','Search Wikipedia for artificial intelligence'].map((prompt) => '<button type="button" data-assistant-prompt="' + esc(prompt) + '">' + esc(prompt) + '</button>').join('') + '</div>' +
+    '<form id="assistantForm" class="assistant-composer"><textarea id="assistantInput" rows="1" maxlength="4000" placeholder="Ask BLAZE anything…" required></textarea><div class="assistant-composer-actions"><span>↵ Send · Shift + ↵ New line</span><div><button class="assistant-mic" type="button" data-action="assistant-voice" title="Use voice input">♩</button><button class="primary-button assistant-send" type="submit" ' + (assistantSending ? 'disabled' : '') + '>Send ↗</button></div></div></form></section></div>' +
+    (assistantAIReady === false ? '<div class="assistant-setup-note"><b>AI model setup pending.</b> BLAZE’s live browser tools are available now. Open-ended AI chat becomes available when a Workers AI binding named <code>AI</code> is connected to this Pages project.</div>' : '');
+}
+async function loadAssistantConversations() {
+  try {
+    const [status, data] = await Promise.all([
+      api('/api/assistant/status'),
+      api('/api/assistant/conversations'),
+    ]);
+    assistantAIReady = Boolean(status.ready);
+    assistantConversations = data.conversations || [];
+    if (!assistantConversationId && assistantConversations.length) {
+      await loadAssistantConversation(assistantConversations[0].id);
+    } else if (tab === 'assistant') {
+      render();
+    }
+  } catch (error) {
+    assistantAIReady = false;
+    if (tab === 'assistant') render();
+    console.error('Could not load BLAZE history:', error);
+  }
+}
+async function loadAssistantConversation(id) {
+  try {
+    const data = await api('/api/assistant/conversations/' + encodeURIComponent(id));
+    assistantConversationId = data.conversation.id;
+    assistantMessages = data.messages || [];
+    if (tab === 'assistant') render();
+  } catch (error) {
+    showToast(error.message || 'Could not open that conversation.');
+  }
+}
+function newAssistantChat() {
+  assistantConversationId = null;
+  assistantMessages = [];
+  assistantPendingText = '';
+  assistantSending = false;
+  if (tab !== 'assistant') tab = 'assistant';
+  render();
+  setTimeout(() => $('#assistantInput')?.focus(), 0);
+}
+async function sendAssistantMessage(message) {
+  const clean = String(message || '').trim();
+  if (!clean || assistantSending) return;
+  assistantPendingText = clean;
+  assistantSending = true;
+  render();
+  try {
+    const data = await api('/api/assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify({ conversationId: assistantConversationId, message: clean }),
+    });
+    assistantConversationId = data.conversationId;
+    assistantAIReady = Boolean(data.aiReady);
+    assistantMessages.push({ role:'user', content:clean, createdAt:new Date().toISOString() }, data.message);
+    assistantConversations = await api('/api/assistant/conversations').then((result) => result.conversations || []);
+    if (assistantVoiceOutput && data.message?.content) speakAssistant(data.message.content);
+  } catch (error) {
+    assistantMessages.push({ role:'user', content:clean }, { role:'assistant', content:error.message || 'Something went wrong. Please try again.' });
+  } finally {
+    assistantPendingText = '';
+    assistantSending = false;
+    render();
+    const box = $('#assistantMessages');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+}
+function speakAssistant(message) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech output is not supported in this browser.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(String(message || '').slice(0, 4000));
+  utterance.rate = 1;
+  window.speechSynthesis.speak(utterance);
+}
+function startAssistantVoiceInput() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    showToast('Voice input is not supported in this browser. Try Chrome or Safari.');
+    return;
+  }
+  if (assistantSpeechRecognition) {
+    assistantSpeechRecognition.stop();
+    assistantSpeechRecognition = null;
+    return;
+  }
+  const recognition = new Recognition();
+  assistantSpeechRecognition = recognition;
+  recognition.lang = 'en-IN';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onresult = (event) => {
+    const transcript = event.results?.[0]?.[0]?.transcript || '';
+    const input = $('#assistantInput');
+    if (input) {
+      input.value = transcript;
+      input.focus();
+    }
+    showToast('Voice captured. Review it, then send.');
+  };
+  recognition.onerror = () => showToast('Voice input could not start. Check microphone permission.');
+  recognition.onend = () => { assistantSpeechRecognition = null; };
+  try { recognition.start(); showToast('Listening… speak now.'); }
+  catch { assistantSpeechRecognition = null; showToast('Could not start voice input.'); }
+}
+
 function upcomingPosts() {
   return posts.filter((p) => p.status === 'scheduled' && p.scheduledAt && new Date(p.scheduledAt) >= new Date()).sort((a,b) => new Date(a.scheduledAt)-new Date(b.scheduledAt));
 }
@@ -372,9 +523,17 @@ $('#appShell').addEventListener('click',async(event)=>{
   const themeButton=event.target.closest('[data-theme-choice]');
   if(themeButton){applyTheme(themeButton.dataset.themeChoice);showToast('Theme changed to '+themeButton.querySelector('strong').textContent+'.');render();return;}
   const tabButton=event.target.closest('[data-tab]');
-  if(tabButton){tab=tabButton.dataset.tab;render();return;}
+  if(tabButton){tab=tabButton.dataset.tab;render();if(tab==='assistant'&&!assistantAIReady&&assistantConversations.length===0)loadAssistantConversations();return;}
+  const conversationButton=event.target.closest('[data-assistant-conversation]');
+  if(conversationButton){loadAssistantConversation(conversationButton.dataset.assistantConversation);return;}
+  const promptButton=event.target.closest('[data-assistant-prompt]');
+  if(promptButton){const input=$('#assistantInput');if(input){input.value=promptButton.dataset.assistantPrompt;input.focus();}return;}
   const action=event.target.closest('[data-action]')?.dataset.action;
   if(action==='new'){openComposer();return;}
+  if(action==='assistant-new'){newAssistantChat();return;}
+  if(action==='assistant-voice'){startAssistantVoiceInput();return;}
+  if(action==='assistant-voice-output'){assistantVoiceOutput=!assistantVoiceOutput;render();return;}
+  if(action==='assistant-read'){speakAssistant(event.target.closest('[data-message]')?.dataset.message || '');return;}
   if(action==='signout'){signOut();return;}
   if(action==='profile'){$('#profileMenu').hidden=!$('#profileMenu').hidden;$('#mobileProfileMenu').hidden=!$('#mobileProfileMenu').hidden;return;}
   if(action==='enable-notifications'){enableNotifications();return;}
@@ -388,6 +547,14 @@ $('#appShell').addEventListener('click',async(event)=>{
   const day=event.target.closest('[data-day]');if(day){selectedDay=new Date(day.dataset.day+'T12:00:00');render();return;}
   const m=event.target.closest('[data-month]');if(m){if(m.dataset.month==='today'){month=new Date(new Date().getFullYear(),new Date().getMonth(),1);selectedDay=new Date();}else month=new Date(month.getFullYear(),month.getMonth()+Number(m.dataset.month),1);render();return;}
   const filter=event.target.closest('[data-filter]');if(filter){libraryFilter=filter.dataset.filter;render();return;}
+});
+$('#appShell').addEventListener('submit',(event)=>{
+  if(event.target?.id!=='assistantForm') return;
+  event.preventDefault();
+  const input=$('#assistantInput');
+  const message=input?.value || '';
+  if(input) input.value='';
+  sendAssistantMessage(message);
 });
 $('#appShell').addEventListener('input',(event)=>{
   if(event.target.id==='librarySearch'){

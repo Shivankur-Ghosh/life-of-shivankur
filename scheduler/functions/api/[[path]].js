@@ -1,48 +1,11 @@
 const encoder = new TextEncoder();
-const SESSION_COOKIE = '__Host-cd_session';
-const SESSION_SECONDS = 60 * 60 * 24 * 30;
-const PASSWORD_ITERATIONS = 150000;
+let jwksCache = { url: '', expiresAt: 0, keys: [] };
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extraHeaders },
   });
-}
-function hex(bytes) {
-  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-function fromHex(value) {
-  const bytes = new Uint8Array(value.length / 2);
-  for (let i = 0; i < bytes.length; i += 1) bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16);
-  return bytes;
-}
-async function sha256(value) {
-  return hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
-}
-async function hashPassword(password, saltHex) {
-  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt: fromHex(saltHex), iterations: PASSWORD_ITERATIONS, hash: 'SHA-256' },
-    key,
-    256,
-  );
-  return hex(bits);
-}
-function safeEqual(left, right) {
-  if (left.length !== right.length) return false;
-  let mismatch = 0;
-  for (let i = 0; i < left.length; i += 1) mismatch |= left.charCodeAt(i) ^ right.charCodeAt(i);
-  return mismatch === 0;
-}
-function readCookie(request, name) {
-  const raw = request.headers.get('Cookie') || '';
-  const prefix = name + '=';
-  const match = raw.split(';').map((part) => part.trim()).find((part) => part.startsWith(prefix));
-  return match ? decodeURIComponent(match.slice(prefix.length)) : null;
-}
-function sessionCookie(token, maxAge = SESSION_SECONDS) {
-  return SESSION_COOKIE + '=' + encodeURIComponent(token) + '; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=' + maxAge;
 }
 function cleanPost(row) {
   return {
@@ -95,50 +58,14 @@ export async function onRequest({ request, env }) {
   try {
     if (path === '/api/health' && method === 'GET') return json({ ok: true, service: 'content-desk' });
 
-    if (path === '/api/auth/register' && method === 'POST') {
-      const body = await parseBody(request);
-      const email = String(body && body.email || '').trim().toLowerCase();
-      const password = String(body && body.password || '');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
-      if (password.length < 12) return json({ error: 'Use a password with at least 12 characters.' }, 400);
-      if (password.length > 200) return json({ error: 'Password is too long.' }, 400);
-      const id = crypto.randomUUID();
-      const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-      const passwordHash = await hashPassword(password, salt);
-      const now = new Date().toISOString();
-      try {
-        await env.DB.prepare(
-          'INSERT INTO users (id, email, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?)'
-        ).bind(id, email, passwordHash, salt, now).run();
-      } catch (error) {
-        if (String(error).toLowerCase().includes('unique')) return json({ error: 'An account with this email already exists. Sign in instead.' }, 409);
-        throw error;
-      }
-      const token = await createSession(id, env);
-      return json({ user: { id, email } }, 201, { 'Set-Cookie': sessionCookie(token) });
-    }
-
-    if (path === '/api/auth/login' && method === 'POST') {
-      const body = await parseBody(request);
-      const email = String(body && body.email || '').trim().toLowerCase();
-      const password = String(body && body.password || '');
-      const user = await env.DB.prepare('SELECT id, email, password_hash, password_salt FROM users WHERE email = ? LIMIT 1').bind(email).first();
-      if (!user || !safeEqual(await hashPassword(password, user.password_salt), user.password_hash)) {
-        return json({ error: 'Email or password is incorrect.' }, 401);
-      }
-      const token = await createSession(user.id, env);
-      return json({ user: { id: user.id, email: user.email } }, 200, { 'Set-Cookie': sessionCookie(token) });
-    }
-
-    if (path === '/api/auth/logout' && method === 'POST') {
-      const token = readCookie(request, SESSION_COOKIE);
-      if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
-      return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+    if (path === '/api/config' && method === 'GET') {
+      if (!env.CLERK_PUBLISHABLE_KEY) return json({ error: 'Clerk is not configured for this deployment yet.' }, 503);
+      return json({ publishableKey: env.CLERK_PUBLISHABLE_KEY });
     }
 
     if (path === '/api/auth/me' && method === 'GET') {
       const user = await currentUser(request, env);
-      return user ? json({ user }) : json({ user: null }, 401);
+      return user ? json({ user }) : json({ error: 'Please sign in to continue.' }, 401);
     }
 
     const user = await currentUser(request, env);
@@ -207,7 +134,7 @@ export async function onRequest({ request, env }) {
 
     return json({ error: 'Not found.' }, 404);
   } catch (error) {
-    console.error('Content Desk API error:', error);
+    console.error('DUM3 S#!T API error:', error);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 }

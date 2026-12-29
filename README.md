@@ -36,6 +36,7 @@ The production site is deployed through Cloudflare Pages from the `main` branch.
 - Build output directory: `public`
 - Hugo version: `0.147.7`
 - Production URL: https://life-of-shivankur.pages.dev
+- Build watch paths: all repository files
 
 New commits to `main` trigger production deployments. Other branches can generate preview deployments.
 

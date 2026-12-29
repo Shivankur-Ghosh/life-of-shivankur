@@ -118,12 +118,12 @@ function validatePost(input) {
 
 
 function decodeXml(value = '') {
-  return String(value).replace(/<!\\[CDATA\\[|\\]\\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+  return String(value).replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
 }
 function calculateSafe(expression) {
   const input = String(expression).replace(/,/g, '').trim();
-  const tokens = input.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)|[()+\\-*/%^]/g) || [];
-  if (!tokens.length || tokens.join('') !== input.replace(/\\s+/g, '')) throw new Error('I can calculate basic arithmetic: +, −, ×, ÷, %, powers and parentheses.');
+  const tokens = input.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/%^]/g) || [];
+  if (!tokens.length || tokens.join('') !== input.replace(/\s+/g, '')) throw new Error('I can calculate basic arithmetic: +, −, ×, ÷, %, powers and parentheses.');
   let index = 0;
   const peek = () => tokens[index];
   const take = () => tokens[index++];
@@ -135,7 +135,7 @@ function calculateSafe(expression) {
       return value;
     }
     const token = take();
-    if (!token || !/^\\d/.test(token) && !/^\\.\\d/.test(token)) throw new Error('That calculation is not valid.');
+    if (!token || !/^\d/.test(token) && !/^\.\d/.test(token)) throw new Error('That calculation is not valid.');
     return Number(token);
   };
   const unary = () => peek() === '+' ? (take(), unary()) : peek() === '-' ? (take(), -unary()) : primary();
@@ -167,14 +167,14 @@ function calculateSafe(expression) {
 }
 async function runAssistantCommand(message) {
   const text = String(message || '').trim();
-  let match = text.match(/^(?:calculate|compute)\\s+(.+)$/i);
-  if (!match) match = text.match(/^what is\\s+([\\d().+\\-*/%^\\s,]+)\\??$/i);
+  let match = text.match(/^(?:calculate|compute)\s+(.+)$/i);
+  if (!match) match = text.match(/^what is\s+([\d().+\-*/%^\s,]+)\??$/i);
   if (match) {
     try { return { content: '**Result:** ' + calculateSafe(match[1]), links: [] }; }
     catch (error) { return { content: error.message, links: [] }; }
   }
 
-  match = text.match(/^(?:weather|weather forecast)(?:\\s+(?:in|for))?\\s+(.+)$/i);
+  match = text.match(/^(?:weather|weather forecast)(?:\s+(?:in|for))?\s+(.+)$/i);
   if (/^weather(?: forecast)?$/i.test(text)) return { content: 'Which city should I check the weather for?', links: [] };
   if (match) {
     const city = match[1].trim();
@@ -187,49 +187,49 @@ async function runAssistantCommand(message) {
     if (!weatherResponse.ok) throw new Error('The weather service is unavailable right now.');
     const weather = (await weatherResponse.json()).current || {};
     const descriptions = {0:'clear sky',1:'mainly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'rime fog',51:'light drizzle',53:'drizzle',55:'dense drizzle',61:'light rain',63:'rain',65:'heavy rain',71:'light snow',73:'snow',75:'heavy snow',80:'rain showers',81:'moderate rain showers',82:'heavy rain showers',95:'thunderstorm',96:'thunderstorm with hail',99:'severe thunderstorm'};
-    return { content: '**Weather in ' + place.name + (place.admin1 ? ', ' + place.admin1 : '') + '**\\n' + (descriptions[weather.weather_code] || 'conditions unavailable') + ', **' + weather.temperature_2m + '°C** (feels like ' + weather.apparent_temperature + '°C).\\nHumidity: ' + weather.relative_humidity_2m + '% · Wind: ' + weather.wind_speed_10m + ' km/h.', links: [{title:'Open weather map',url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place.name)}] };
+    return { content: '**Weather in ' + place.name + (place.admin1 ? ', ' + place.admin1 : '') + '**\n' + (descriptions[weather.weather_code] || 'conditions unavailable') + ', **' + weather.temperature_2m + '°C** (feels like ' + weather.apparent_temperature + '°C).\nHumidity: ' + weather.relative_humidity_2m + '% · Wind: ' + weather.wind_speed_10m + ' km/h.', links: [{title:'Open weather map',url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place.name)}] };
   }
 
-  if (/^(?:news|headlines|latest news)(?:\\s+(?:in|for)\\s+india)?$/i.test(text)) {
+  if (/^(?:news|headlines|latest news)(?:\s+(?:in|for)\s+india)?$/i.test(text)) {
     const response = await fetch('https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en');
     if (!response.ok) throw new Error('The news feed is unavailable right now.');
     const xml = await response.text();
-    const items = [...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].slice(0,6);
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,6);
     const stories = items.map((item) => {
-      const title = item[1].match(/<title>([\\s\\S]*?)<\\/title>/)?.[1];
-      const link = item[1].match(/<link>([\\s\\S]*?)<\\/link>/)?.[1];
+      const title = item[1].match(/<title>([\s\S]*?)<\/title>/)?.[1];
+      const link = item[1].match(/<link>([\s\S]*?)<\/link>/)?.[1];
       return { title: decodeXml(title || ''), url: decodeXml(link || '') };
     }).filter((item) => item.title);
-    return { content: stories.length ? '**Latest headlines**\\n' + stories.map((story,i)=>(i+1)+'. '+story.title).join('\\n') : 'I couldn’t retrieve headlines just now.', links: [{title:'More news',url:'https://news.google.com/?hl=en-IN&gl=IN&ceid=IN:en'}, ...stories.map((story)=>({title:story.title,url:story.url}))] };
+    return { content: stories.length ? '**Latest headlines**\n' + stories.map((story,i)=>(i+1)+'. '+story.title).join('\n') : 'I couldn’t retrieve headlines just now.', links: [{title:'More news',url:'https://news.google.com/?hl=en-IN&gl=IN&ceid=IN:en'}, ...stories.map((story)=>({title:story.title,url:story.url}))] };
   }
 
-  match = text.match(/^(?:wikipedia(?:\\s+(?:search|about|for))?|tell me about|look up)\\s+(.+)$/i);
-  if (!match) match = text.match(/^who is\\s+(.+)\\??$/i);
+  match = text.match(/^(?:wikipedia(?:\s+(?:search|about|for))?|tell me about|look up)\s+(.+)$/i);
+  if (!match) match = text.match(/^who is\s+(.+)\??$/i);
   if (match) {
     const query = match[1].trim();
-    const response = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(query.replace(/\\s+/g, '_')), { headers: { Accept: 'application/json' } });
+    const response = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(query.replace(/\s+/g, '_')), { headers: { Accept: 'application/json' } });
     if (response.ok) {
       const result = await response.json();
-      if (result.extract) return { content: '**' + (result.title || query) + '**\\n' + result.extract, links: result.content_urls?.desktop?.page ? [{title:'Read on Wikipedia',url:result.content_urls.desktop.page}] : [] };
+      if (result.extract) return { content: '**' + (result.title || query) + '**\n' + result.extract, links: result.content_urls?.desktop?.page ? [{title:'Read on Wikipedia',url:result.content_urls.desktop.page}] : [] };
     }
     return { content: 'I couldn’t find a Wikipedia summary for **' + query + '**.', links: [{title:'Search Wikipedia',url:'https://en.wikipedia.org/w/index.php?search='+encodeURIComponent(query)}] };
   }
 
-  match = text.match(/^(?:search(?:\\s+google)?\\s+for|google|look up on google)\\s+(.+)$/i);
+  match = text.match(/^(?:search(?:\s+google)?\s+for|google|look up on google)\s+(.+)$/i);
   if (match) return { content:'Here’s a Google search for **'+match[1]+'**.', links:[{title:'Search Google',url:'https://www.google.com/search?q='+encodeURIComponent(match[1])}] };
-  match = text.match(/^(?:youtube|search youtube for|play on youtube)\\s+(.+)$/i);
+  match = text.match(/^(?:youtube|search youtube for|play on youtube)\s+(.+)$/i);
   if (match) return { content:'Here are YouTube results for **'+match[1]+'**.', links:[{title:'Search YouTube',url:'https://www.youtube.com/results?search_query='+encodeURIComponent(match[1])}] };
-  match = text.match(/^(?:movie|film)\\s+(.+)$/i);
+  match = text.match(/^(?:movie|film)\s+(.+)$/i);
   if (match) return { content:'I’ve prepared an IMDb search for **'+match[1]+'**.', links:[{title:'Search IMDb',url:'https://www.imdb.com/find/?q='+encodeURIComponent(match[1])}] };
 
-  if (/\\b(send|email)\\b/i.test(text)) return { content:'I can help write and refine an email, but sending from this platform is not connected yet. Tell me the recipient, subject and what you want to say, and I’ll prepare a draft for you to review.', links:[] };
-  if (/\\b(open command prompt|open camera|open notepad|open discord|open gta|click my mouse|press enter|type into my computer)\\b/i.test(text)) return { content:'Those commands in the original BLAZE project control a local Windows desktop. DUM3 S#!T runs in a browser, so it cannot safely launch local applications or control your keyboard and mouse. I can open web services and prepare browser actions instead.', links:[] };
-  if (/\\b(my ip|ip address)\\b/i.test(text)) return { content:'I don’t retrieve or display your public IP address inside the assistant. You can check it directly through a trusted IP lookup service.', links:[{title:'IP lookup',url:'https://icanhazip.com/'}] };
+  if (/\b(send|email)\b/i.test(text)) return { content:'I can help write and refine an email, but sending from this platform is not connected yet. Tell me the recipient, subject and what you want to say, and I’ll prepare a draft for you to review.', links:[] };
+  if (/\b(open command prompt|open camera|open notepad|open discord|open gta|click my mouse|press enter|type into my computer)\b/i.test(text)) return { content:'Those commands in the original BLAZE project control a local Windows desktop. DUM3 S#!T runs in a browser, so it cannot safely launch local applications or control your keyboard and mouse. I can open web services and prepare browser actions instead.', links:[] };
+  if (/\b(my ip|ip address)\b/i.test(text)) return { content:'I don’t retrieve or display your public IP address inside the assistant. You can check it directly through a trusted IP lookup service.', links:[{title:'IP lookup',url:'https://icanhazip.com/'}] };
   return null;
 }
 async function generateAssistantReply(env, history) {
   if (!env.AI || typeof env.AI.run !== 'function') {
-    return 'I’m BLAZE, now inside DUM3 S#!T. My browser tools are ready for calculations, weather, news headlines, Wikipedia, Google and YouTube searches.\\n\\nFor open-ended conversation and natural-language tasks, the AI model connection still needs to be enabled for this Pages project.';
+    return 'I’m BLAZE, now inside DUM3 S#!T. My browser tools are ready for calculations, weather, news headlines, Wikipedia, Google and YouTube searches.\n\nFor open-ended conversation and natural-language tasks, the AI model connection still needs to be enabled for this Pages project.';
   }
   const messages = [
     { role:'system', content:'You are BLAZE, the personal assistant inside DUM3 S#!T. Be useful, warm, direct and concise. You can help with research, writing, planning, explanations, calculations and creator workflows. Publishing is always manual: never claim you posted or scheduled anything unless the platform itself confirms it. You cannot control the user’s local operating system, launch desktop apps, move their mouse, or send email without an explicit connected integration. Ask one clear question when essential information is missing. Use short paragraphs.' },

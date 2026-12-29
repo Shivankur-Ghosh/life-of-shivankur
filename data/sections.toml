@@ -1,0 +1,38 @@
+[[sections]]
+title = "The mind"
+eyebrow = "01 / THINKING"
+description = "Stoicism, emotional intelligence, self-awareness and the questions that stay with me."
+[[sections.items]]
+name = "Stoic philosophy"
+description = "Notes on perspective, discipline, acceptance and the practice of living deliberately."
+url = "https://www.instagram.com/lifeofshivankur/"
+[[sections.items]]
+name = "Managing emotion"
+description = "Making sense of reactions, relationships and the space between feeling and action."
+url = "https://www.instagram.com/lifeofshivankur/"
+
+[[sections]]
+title = "The human experience"
+eyebrow = "02 / LIVING"
+description = "Stories and observations about connection, well-being and figuring things out."
+[[sections.items]]
+name = "Romantic interests"
+description = "The strange, tender and occasionally absurd parts of being human."
+url = "https://www.instagram.com/lifeofshivankur/"
+[[sections.items]]
+name = "Holistic well-being"
+description = "A grounded approach to a healthier, calmer and more intentional life."
+url = "https://www.instagram.com/lifeofshivankur/"
+
+[[sections]]
+title = "Things in motion"
+eyebrow = "03 / MAKING"
+description = "Creative experiments, projects, conversations and ideas taking shape."
+[[sections.items]]
+name = "OmniSpecies Rising"
+description = "A visionary blueprint exploring the future of humanity and our relationship with the world."
+url = "https://www.amazon.in/"
+[[sections.items]]
+name = "Dumb S#iT"
+description = "Unfiltered conversations, curiosity and the occasional detour."
+url = "https://www.instagram.com/lifeofshivankur/"

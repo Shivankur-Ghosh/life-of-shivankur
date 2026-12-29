@@ -1,0 +1,13 @@
+{
+  "name": "Content Desk by Life of Shivankur",
+  "short_name": "Content Desk",
+  "description": "Plan content, keep your calendar in view and get publishing reminders.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111310",
+  "theme_color": "#111310",
+  "categories": ["productivity", "social"],
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

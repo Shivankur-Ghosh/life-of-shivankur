@@ -14,15 +14,75 @@ let libraryFilter = 'all';
 let reminderTimer = null;
 let toastTimer = null;
 
+let clerk = null;
+let clerkLoadPromise = null;
+let authStep = 'credentials';
+let jwksWarning = false;
+
 async function api(path, options = {}) {
+  const token = clerk?.session ? await clerk.session.getToken() : null;
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers.Authorization = 'Bearer ' + token;
   const response = await fetch(path, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    credentials: 'same-origin',
+    headers,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
+}
+function clerkError(error) {
+  return error?.errors?.map((item) => item.longMessage || item.message).filter(Boolean).join(' ') || error?.message || 'Authentication failed. Please try again.';
+}
+async function loadClerk() {
+  if (clerk) return clerk;
+  if (clerkLoadPromise) return clerkLoadPromise;
+  clerkLoadPromise = (async () => {
+    const response = await fetch('/api/config', { cache: 'no-store' });
+    const config = await response.json().catch(() => ({}));
+    if (!response.ok || !config.publishableKey) throw new Error(config.error || 'Clerk is not configured for this deployment yet.');
+    const encoded = config.publishableKey.split('_')[2];
+    if (!encoded) throw new Error('The Clerk publishable key is invalid.');
+    const frontendApi = atob(encoded).replace(/\$/, '');
+    if (!/^[a-z0-9.-]+$/i.test(frontendApi)) throw new Error('The Clerk Frontend API domain is invalid.');
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://' + frontendApi + '/npm/@clerk/clerk-js@6/dist/clerk.browser.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-clerk-publishable-key', config.publishableKey);
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Could not load Clerk. Check the Clerk Frontend API domain and network access.'));
+      document.head.appendChild(script);
+    });
+    if (!window.Clerk) throw new Error('Clerk did not initialise.');
+    await window.Clerk.load();
+    clerk = window.Clerk;
+    return clerk;
+  })();
+  try { return await clerkLoadPromise; }
+  catch (error) { clerkLoadPromise = null; throw error; }
+}
+function setAuthError(message, target = '#authError') {
+  const el = $(target);
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
+async function finishAuthentication() {
+  await clerk.load();
+  const data = await api('/api/auth/me');
+  user = data.user;
+  if (!user?.email) throw new Error('Your Clerk account does not have a verified email address.');
+  await loadPosts();
+  showApp();
+  startReminderChecks();
+}
+async function setClerkSession(sessionId) {
+  if (!sessionId) throw new Error('Clerk did not return an active session.');
+  await clerk.setActive({ session: sessionId });
+  await finishAuthentication();
 }
 function esc(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
@@ -176,30 +236,135 @@ function renderSettings() {
     '<div class="settings-disclaimer">◈ DUM3 S#!T never publishes automatically. Your reminders prompt you to open each platform and post yourself.</div>';
 }
 
-async function signOut(){try{await api('/api/auth/logout',{method:'POST',body:'{}'});}catch{}user=null;posts=[];clearInterval(reminderTimer);showAuth();}
+async function signOut(){
+  try { if (clerk) await clerk.signOut(); } catch (error) { console.error('Clerk sign-out failed', error); }
+  user=null; posts=[]; clearInterval(reminderTimer); showAuth();
+}
 
-// Authentication
+// Authentication — Clerk owns credentials, verification and sessions.
 $('#authSwitch').addEventListener('click',()=>{
   authMode=authMode==='register'?'login':'register';
+  authStep='credentials';
   $('#authKicker').textContent=authMode==='register'?'START YOUR WORKSPACE':'GOOD TO HAVE YOU BACK';
   $('#authTitle').textContent=authMode==='register'?'Create your account.':'Sign in.';
   $('#authSubtitle').textContent=authMode==='register'?'Your ideas, drafts and publishing calendar in one place.':'Pick up where you left off.';
   $('#authSwitchText').textContent=authMode==='register'?'Already have an account?':'New to DUM3 S#!T?';
   $('#authSwitch').textContent=authMode==='register'?'Sign in':'Create an account';
+  $('#confirmPasswordWrap').hidden=authMode!=='register';
   $('#authPassword').minLength=authMode==='register'?12:1;
   $('#authPassword').autocomplete=authMode==='register'?'new-password':'current-password';
   $('#authPassword').placeholder=authMode==='register'?'At least 12 characters':'Your password';
+  $('#authPassword').value='';
+  $('#authConfirmPassword').value='';
+  $('#authForm').hidden=false;
+  $('#authCodeForm').hidden=true;
+  $('#authDivider').hidden=false;
+  $('#authSocial').hidden=false;
+  $('#authSubmit').disabled=false;
   $('#authSubmit').innerHTML=(authMode==='register'?'Create workspace':'Sign in')+' <span>↗</span>';
-  $('#authError').hidden=true;
+  setAuthError('');
+  setAuthError('', '#authCodeError');
+});
+$('[data-password-toggle]').forEach((button)=>{
+  button.addEventListener('click',()=>{
+    const input=$('#'+button.dataset.passwordToggle);
+    const showing=input.type==='text';
+    input.type=showing?'password':'text';
+    button.textContent=showing?'Show':'Hide';
+    button.setAttribute('aria-label',showing?'Show password':'Hide password');
+  });
 });
 $('#authForm').addEventListener('submit',async(event)=>{
-  event.preventDefault();$('#authError').hidden=true;
-  const button=$('#authSubmit');button.disabled=true;button.textContent=authMode==='register'?'Creating…':'Signing in…';
+  event.preventDefault();
+  setAuthError('');
+  const emailAddress=$('#authEmail').value.trim();
+  const password=$('#authPassword').value;
+  const button=$('#authSubmit');
+  button.disabled=true;
+  button.textContent=authMode==='register'?'Creating account…':'Signing in…';
   try{
-    const data=await api('/api/auth/'+authMode,{method:'POST',body:JSON.stringify({email:$('#authEmail').value,password:$('#authPassword').value})});
-    user=data.user;await loadPosts();showApp();startReminderChecks();
-  }catch(error){$('#authError').textContent=error.message;$('#authError').hidden=false;}
-  finally{button.disabled=false;button.innerHTML=(authMode==='register'?'Create workspace':'Sign in')+' <span>↗</span>';}
+    await loadClerk();
+    if(authMode==='register'){
+      const confirmPassword=$('#authConfirmPassword').value;
+      if(password.length<12) throw new Error('Use a password with at least 12 characters.');
+      if(password!==confirmPassword) throw new Error('Your passwords do not match. Re-enter your password.');
+      await clerk.client.signUp.create({emailAddress,password});
+      await clerk.client.signUp.prepareEmailAddressVerification({strategy:'email_code'});
+      authStep='verify-signup';
+      $('#authForm').hidden=true;
+      $('#authCodeForm').hidden=false;
+      $('#authDivider').hidden=true;
+      $('#authSocial').hidden=true;
+      $('#authTitle').textContent='Verify your email.';
+      $('#authSubtitle').textContent='A one-time verification code is on its way to '+emailAddress+'.';
+      $('#authVerify').textContent='Verify email ↗';
+      $('#authCode').focus();
+      return;
+    }
+    const attempt=await clerk.client.signIn.create({identifier:emailAddress,password});
+    if(attempt.status==='complete'){
+      await setClerkSession(attempt.createdSessionId);
+    }else if(attempt.status==='needs_second_factor'){
+      const emailFactor=attempt.supportedSecondFactors?.find((factor)=>factor.strategy==='email_code');
+      if(!emailFactor) throw new Error('This account requires another verification method. Enable an available second factor in Clerk.');
+      await clerk.client.signIn.prepareSecondFactor({strategy:'email_code',emailAddressId:emailFactor.emailAddressId});
+      authStep='verify-signin';
+      $('#authForm').hidden=true;
+      $('#authCodeForm').hidden=false;
+      $('#authDivider').hidden=true;
+      $('#authSocial').hidden=true;
+      $('#authTitle').textContent='Check your email.';
+      $('#authSubtitle').textContent='Enter the verification code sent to '+emailAddress+'.';
+      $('#authVerify').textContent='Confirm sign in ↗';
+      $('#authCode').focus();
+    }else{
+      throw new Error('Your sign-in needs an additional step. Check your Clerk authentication settings.');
+    }
+  }catch(error){setAuthError(clerkError(error));}
+  finally{
+    button.disabled=false;
+    if(!$('#authForm').hidden) button.innerHTML=(authMode==='register'?'Create workspace':'Sign in')+' <span>↗</span>';
+  }
+});
+$('#authCodeForm').addEventListener('submit',async(event)=>{
+  event.preventDefault();
+  setAuthError('', '#authCodeError');
+  const button=$('#authVerify');
+  button.disabled=true;button.textContent='Verifying…';
+  try{
+    await loadClerk();
+    const code=$('#authCode').value.trim();
+    const attempt=authStep==='verify-signup'
+      ? await clerk.client.signUp.attemptEmailAddressVerification({code})
+      : await clerk.client.signIn.attemptSecondFactor({strategy:'email_code',code});
+    if(attempt.status!=='complete') throw new Error('Verification is not complete yet. Check the code and try again.');
+    await setClerkSession(attempt.createdSessionId);
+  }catch(error){setAuthError(clerkError(error),'#authCodeError');}
+  finally{button.disabled=false;button.textContent=authStep==='verify-signup'?'Verify email ↗':'Confirm sign in ↗';}
+});
+$('#authResend').addEventListener('click',async()=>{
+  try{
+    await loadClerk();
+    if(authStep==='verify-signup') await clerk.client.signUp.prepareEmailAddressVerification({strategy:'email_code'});
+    else if(authStep==='verify-signin'){
+      const factor=clerk.client.signIn.supportedSecondFactors?.find((item)=>item.strategy==='email_code');
+      if(factor) await clerk.client.signIn.prepareSecondFactor({strategy:'email_code',emailAddressId:factor.emailAddressId});
+    }
+    setAuthError('A new code has been sent.','#authCodeError');
+  }catch(error){setAuthError(clerkError(error),'#authCodeError');}
+});
+$('[data-oauth]').forEach((button)=>{
+  button.addEventListener('click',async()=>{
+    setAuthError('');
+    try{
+      await loadClerk();
+      await clerk.client.signIn.authenticateWithRedirect({
+        strategy:button.dataset.oauth,
+        redirectUrl:window.location.origin+'/sso-callback',
+        redirectUrlComplete:window.location.origin+'/',
+      });
+    }catch(error){setAuthError(clerkError(error));}
+  });
 });
 
 // Global app interactions
@@ -245,6 +410,19 @@ window.addEventListener('keydown',(event)=>{if((event.key==='n'||event.key==='N'
 applyTheme((()=>{try{return localStorage.getItem('dums-theme')||'obsidian';}catch{return 'obsidian';}})());
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
 (async()=>{
-  try{const data=await api('/api/auth/me');user=data.user;if(user){await loadPosts();showApp();startReminderChecks();}else showAuth();}
-  catch{showAuth();}
+  try{
+    await loadClerk();
+    if(window.location.pathname==='/sso-callback'){
+      await clerk.handleRedirectCallback();
+      return;
+    }
+    if(clerk.isSignedIn){
+      await finishAuthentication();
+    }else{
+      showAuth();
+    }
+  }catch(error){
+    showAuth();
+    setAuthError(error.message || 'Authentication could not be initialised.');
+  }
 })();

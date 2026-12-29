@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dum3-shit",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "life-of-shivankur-scheduler",
+      "database_id": "f57fc52b-676d-4dd0-b16c-08871b83a330"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "CLERK_ALLOWED_ORIGINS": "https://dum3-shit.shivankur-work.workers.dev"
+  }
+}

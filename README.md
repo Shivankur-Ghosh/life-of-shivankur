@@ -1,10 +1,18 @@
 # Life of Shivankur
 
-A personal creator hub built with [Hugo](https://gohugo.io/), adapted from the structure of Buffer's open-source showcase.
+A personal creator hub built with [Hugo](https://gohugo.io/), with a dedicated founder page for **The House of DUM3 S#!T** and its first product, **DUM3 S#!T**.
 
-The site is organised around a simple idea: make the work, interests and experiments behind **Life of Shivankur** easy to explore.
+## Live projects
 
-## Run locally
+- Creator website: https://life-of-shivankur.pages.dev
+- THODS founder page: https://life-of-shivankur.pages.dev/founder/
+- DUM3 S#!T PWA: https://content-desk-9t5.pages.dev
+
+## Life of Shivankur website
+
+The homepage collects ideas, experiments, stories and things worth sharing. The founder page introduces The House of DUM3 S#!T, its first creator tool and the person building it.
+
+### Run locally
 
 1. Install Hugo (extended version recommended).
 2. Clone this repository.
@@ -16,11 +24,7 @@ hugo server -D
 
 4. Open http://localhost:1313.
 
-## Add a project or topic
-
-Edit `data/sections.toml`. Each section has a title, intro and list of entries. Entries can link to a post, project, video, podcast or external resource.
-
-## Build
+### Build
 
 ```sh
 hugo --minify
@@ -28,26 +32,28 @@ hugo --minify
 
 The generated site is written to `public/`.
 
-## Deploy
+## DUM3 S#!T scheduler
 
-The production site is deployed through Cloudflare Pages from the `main` branch.
+The scheduler is a separate installable PWA in `scheduler/`, deployed as its own Cloudflare Pages project from the same GitHub repository.
 
-- Build command: `hugo --minify`
-- Build output directory: `public`
-- Hugo version: `0.147.7`
-- Production URL: https://life-of-shivankur.pages.dev
-- Build watch paths: all repository files
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Account and content storage: Cloudflare D1
+- Themes: Obsidian, Silver and Paper
+- Publishing: manual; there are no direct-posting integrations
 
-New commits to `main` trigger production deployments. Other branches can generate preview deployments.
+To install on iPhone, open the PWA in Safari, tap Share, then choose **Add to Home Screen**.
 
-## Structure
+## Repository structure
 
-- `config.toml` - site configuration and creator links
-- `content/` - Hugo content
+- `config.toml` - Hugo site configuration
+- `content/` - creator site content, including the founder page
 - `data/sections.toml` - homepage sections and featured links
-- `themes/life-of-shivankur/` - layouts and styles
-- `static/` - assets served as-is
+- `themes/life-of-shivankur/` - website layouts and styles
+- `scheduler/` - DUM3 S#!T PWA and its Cloudflare Pages Function API
 
-## Credits
+## Deployment
+
+Both Cloudflare Pages projects are connected to this GitHub repository. The creator site watches repository changes; the scheduler is configured to build from the `scheduler/` directory.
 
 The project structure takes inspiration from Buffer's open-source showcase. This is an independent personal project and is not affiliated with Buffer.

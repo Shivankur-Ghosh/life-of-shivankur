@@ -1,0 +1,6 @@
+name = "Life of Shivankur"
+license = "MIT"
+description = "A minimal personal creator showcase theme."
+min_version = "0.110.0"
+[author]
+  name = "Shivankur Ghosh"

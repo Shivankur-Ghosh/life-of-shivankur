@@ -1,0 +1,11 @@
+baseURL = "https://lifeofshivankur.com/"
+languageCode = "en-in"
+title = "Life of Shivankur"
+theme = "life-of-shivankur"
+enableRobotsTXT = true
+
+[params]
+  description = "An open collection of ideas, experiments, stories and things worth sharing by Shivankur Ghosh."
+  author = "Shivankur Ghosh"
+  instagram = "https://instagram.com/lifeofshivankur"
+  github = "https://github.com/Shivankur-Ghosh"

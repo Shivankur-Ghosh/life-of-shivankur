@@ -30,7 +30,7 @@
         <div class="topic-number">{{ printf "%02d" (add $i 1) }}</div>
         <div class="topic-main"><p class="eyebrow">{{ .eyebrow }}</p><h3>{{ .title }}</h3><p class="topic-desc">{{ .description }}</p></div>
         <div class="topic-links">
-          {{ range .items }}<a class="topic-link" href="{{ .url }}" target="_blank" rel="noreferrer"><span><strong>{{ .name }}</strong><small>{{ .description }}</small></span><b>↗</b></a>{{ end }}
+          {{ range .items }}<a class="topic-link" href="{{ .url }}" {{ if strings.HasPrefix .url "http" }}target="_blank" rel="noreferrer"{{ end }}><span><strong>{{ .name }}</strong><small>{{ .description }}</small></span><b>↗</b></a>{{ end }}
         </div>
       </article>
       {{ end }}

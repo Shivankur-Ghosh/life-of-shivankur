@@ -28,6 +28,17 @@ hugo --minify
 
 The generated site is written to `public/`.
 
+## Deploy
+
+The production site is deployed through Cloudflare Pages from the `main` branch.
+
+- Build command: `hugo --minify`
+- Build output directory: `public`
+- Hugo version: `0.147.7`
+- Production URL: https://life-of-shivankur.pages.dev
+
+New commits to `main` trigger production deployments. Other branches can generate preview deployments.
+
 ## Structure
 
 - `config.toml` - site configuration and creator links

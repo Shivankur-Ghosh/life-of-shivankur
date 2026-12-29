@@ -213,3 +213,24 @@
 .theme-option.active .theme-check { display:block; }
 :root[data-theme="paper"] .theme-check { color:#53672e; }
 @media(max-width:780px){.theme-options{grid-template-columns:1fr;}.theme-option{flex-direction:row;align-items:center;gap:12px;padding:9px;}.theme-preview{width:82px;height:52px;flex:0 0 82px;}.theme-check{right:14px;top:50%;bottom:auto;transform:translateY(-50%);}}
+
+/* Clerk-backed sign-in refinements */
+.auth-password-wrap{display:flex;align-items:center;position:relative}
+.auth-password-wrap input{width:100%;padding-right:70px!important}
+.password-visibility{position:absolute;right:9px;top:50%;transform:translateY(-50%);height:29px;padding:0 7px;border:0;border-radius:5px;background:transparent;color:var(--lime);font-size:10px;font-weight:800}
+.auth-password-wrap input:focus{border-color:#9bbd38}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:var(--muted);font:9px var(--mono);letter-spacing:.1em}
+.auth-divider:before,.auth-divider:after{content:'';height:1px;background:var(--line);flex:1}
+.auth-social{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-social-button{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:9px;font-size:11px;font-weight:700}
+.auth-social-button:hover{border-color:var(--muted);background:var(--panel-2)}
+.google-g{font-size:17px;font-weight:800;color:#4285f4}
+.apple-mark{font-size:16px;color:var(--ink)}
+.auth-resend{justify-self:center;border:0;background:transparent;color:var(--lime);font-size:10px;font-weight:700}
+.auth-form label .auth-password-wrap{margin-top:0}
+.auth-form label:has(.auth-password-wrap){gap:9px}
+:root[data-theme="paper"] .auth-social-button{background:#fbfaf6;color:#24251f;border-color:#d8d2c4}
+:root[data-theme="paper"] .auth-divider{color:#77766f}
+:root[data-theme="paper"] .auth-divider:before,:root[data-theme="paper"] .auth-divider:after{background:#d8d2c4}
+:root[data-theme="paper"] .password-visibility,:root[data-theme="paper"] .auth-resend{color:#53672e}
+@media(max-width:780px){.auth-social{gap:8px}.auth-social-button{height:42px}}

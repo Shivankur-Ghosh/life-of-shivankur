@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ .Site.Params.description }}">
+  <meta name="author" content="{{ .Site.Params.author }}">
+  <title>{{ .Site.Title }} - ideas, experiments &amp; stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
+</head>
+<body>
+  <header class="nav wrap">
+    <a class="wordmark" href="{{ .Site.Home.RelPermalink }}"><span class="mark">S.</span> LIFE OF SHIVANKUR</a>
+    <nav><a href="#explore">Explore</a><a href="{{ .Site.Params.instagram }}" target="_blank" rel="noreferrer">Instagram ↗</a></nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <p class="eyebrow">A PERSONAL FIELD NOTEBOOK / INDIA</p>
+      <h1>Life is a work<br>in <em>progress.</em></h1>
+      <div class="hero-bottom"><p class="intro">I'm Shivankur. This is where I collect the ideas I can't leave alone, the things I'm making, and the experiences that shape how I see the world.</p><a class="circle-link" href="#explore" aria-label="Explore the site">↓</a></div>
+      <div class="hero-meta"><span>THOUGHTS, NOT RULES.</span><span>MADE WITH CURIOSITY.</span><span>UPDATED AS LIFE HAPPENS.</span></div>
+    </section>
+    <section class="explore wrap" id="explore">
+      <div class="section-head"><div><p class="eyebrow">THE INDEX / 001—003</p><h2>Things on my mind.</h2></div><p class="section-note">A few recurring rabbit holes. Follow along, disagree, or start a conversation.</p></div>
+      {{ range $i, $section := .Site.Data.sections.sections }}
+      <article class="topic">
+        <div class="topic-number">{{ printf "%02d" (add $i 1) }}</div>
+        <div class="topic-main"><p class="eyebrow">{{ .eyebrow }}</p><h3>{{ .title }}</h3><p class="topic-desc">{{ .description }}</p></div>
+        <div class="topic-links">
+          {{ range .items }}<a class="topic-link" href="{{ .url }}" target="_blank" rel="noreferrer"><span><strong>{{ .name }}</strong><small>{{ .description }}</small></span><b>↗</b></a>{{ end }}
+        </div>
+      </article>
+      {{ end }}
+    </section>
+    <section class="manifesto"><div class="wrap manifesto-inner"><p class="eyebrow">A SMALL REMINDER</p><p>Stay curious. Be kind. <em>Keep becoming.</em></p></div></section>
+  </main>
+  <footer class="footer wrap"><span>© {{ now.Year }} SHIVANKUR GHOSH</span><span>FOR THE LOVE OF THE UNCOMMON.</span><a href="{{ .Site.Params.instagram }}" target="_blank" rel="noreferrer">@LIFEOF SHIVANKUR ↗</a></footer>
+</body>
+</html>

@@ -22,8 +22,27 @@
       <span class="auth-coordinate">01 — THE CONTENT PRACTICE</span>
     </div>
     <div class="auth-right"><div class="auth-form-wrap"><div class="auth-kicker" id="authKicker">START YOUR WORKSPACE</div><h2 id="authTitle">Create your account.</h2><p id="authSubtitle">Your ideas, drafts and publishing calendar in one place.</p>
-      <form id="authForm" class="auth-form"><label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input id="authPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters" minlength="12" required></label><div id="authError" class="form-error" hidden></div><button class="primary-button full-button" type="submit" id="authSubmit">Create workspace <span>↗</span></button></form>
-      <div class="auth-switch"><span id="authSwitchText">Already have an account?</span> <button id="authSwitch" type="button">Sign in</button></div><div class="auth-security">◈ Password-protected account · Private cloud workspace</div>
+      <form id="authForm" class="auth-form" novalidate>
+        <label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password <span class="auth-field-control"><span></span><span class="auth-password-wrap"><input id="authPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters" minlength="12" required><button class="password-visibility" type="button" data-password-toggle="authPassword" aria-label="Show password">Show</button></span></span></label>
+        <label id="confirmPasswordWrap">Re-enter password<span class="auth-password-wrap"><input id="authConfirmPassword" type="password" autocomplete="new-password" placeholder="Enter your password again" required><button class="password-visibility" type="button" data-password-toggle="authConfirmPassword" aria-label="Show password">Show</button></span></label>
+        <div id="authError" class="form-error" role="alert" hidden></div>
+        <button class="primary-button full-button" type="submit" id="authSubmit">Create workspace <span>↗</span></button>
+      </form>
+      <form id="authCodeForm" class="auth-form" hidden>
+        <label>Email verification code<input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code sent to your email" required></label>
+        <div id="authCodeError" class="form-error" role="alert" hidden></div>
+        <button class="primary-button full-button" type="submit" id="authVerify">Verify email <span>↗</span></button>
+        <button class="auth-resend" type="button" id="authResend">Send a new code</button>
+      </form>
+      <div class="auth-divider" id="authDivider"><span>OR CONTINUE WITH</span></div>
+      <div class="auth-social" id="authSocial">
+        <button type="button" class="auth-social-button" data-oauth="oauth_google"><span class="google-g">G</span> Google</button>
+        <button type="button" class="auth-social-button" data-oauth="oauth_apple"><span class="apple-mark">●</span> Apple</button>
+      </div>
+      <div class="auth-switch"><span id="authSwitchText">Already have an account?</span> <button id="authSwitch" type="button">Sign in</button></div>
+      <div class="auth-security">◈ Secured by Clerk · Private cloud workspace</div>
+      <div id="clerk-captcha"></div>
     </div></div>
   </section>
   <div id="appShell" class="app-shell" hidden>

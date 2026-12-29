@@ -1,20 +1,61 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#111310" />
-    <meta name="description" content="A calm, focused content scheduler for planning and publishing on your own terms." />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Content Desk" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
-    <title>Content Desk</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111310">
+  <meta name="description" content="Plan content and get publishing reminders. Publishing always stays in your hands.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Content Desk">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <title>Content Desk</title>
+</head>
+<body>
+  <section id="authScreen" class="auth-shell">
+    <div class="auth-left">
+      <div class="brand-lockup"><div class="brand-mark">C.</div><div><strong>CONTENT DESK</strong><span>by Life of Shivankur</span></div></div>
+      <div class="auth-hero"><div class="eyebrow"><i class="live-dot"></i> YOUR CREATOR WORKSPACE</div><h1>Make space<br>for <em>the work.</em></h1><p>A quieter way to plan what you make, when it goes live, and what needs your attention.</p><div class="auth-rule"></div><div class="auth-footnote">◈ Your content stays in your account. Publishing stays in your hands.</div></div>
+      <span class="auth-coordinate">01 — THE CONTENT PRACTICE</span>
+    </div>
+    <div class="auth-right"><div class="auth-form-wrap"><div class="auth-kicker" id="authKicker">START YOUR WORKSPACE</div><h2 id="authTitle">Create your account.</h2><p id="authSubtitle">Your ideas, drafts and publishing calendar in one place.</p>
+      <form id="authForm" class="auth-form"><label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input id="authPassword" type="password" autocomplete="new-password" placeholder="At least 12 characters" minlength="12" required></label><div id="authError" class="form-error" hidden></div><button class="primary-button full-button" type="submit" id="authSubmit">Create workspace <span>↗</span></button></form>
+      <div class="auth-switch"><span id="authSwitchText">Already have an account?</span> <button id="authSwitch" type="button">Sign in</button></div><div class="auth-security">◈ Password-protected account · Private cloud workspace</div>
+    </div></div>
+  </section>
+  <div id="appShell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand-lockup"><div class="brand-mark">C.</div><div><strong>CONTENT DESK</strong><span>by Life of Shivankur</span></div></div>
+      <button class="new-content" data-action="new">＋ &nbsp; New content <kbd>N</kbd></button>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-tab="today"><span class="nav-icon">▦</span><span>Today</span><small id="todayCount" hidden></small></button>
+        <button class="nav-item" data-tab="calendar"><span class="nav-icon">▤</span><span>Calendar</span></button>
+        <button class="nav-item" data-tab="library"><span class="nav-icon">▧</span><span>Content library</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="side-note"><span>✳</span><div><b>Publish on your terms.</b><small>Plan here. Post yourself.</small></div></div>
+      <button class="nav-item" data-tab="reminders"><span class="nav-icon">◷</span><span>Reminders</span></button>
+      <button class="nav-item" data-tab="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+      <div class="profile-wrap"><button class="profile-button" data-action="profile"><div class="avatar" id="avatarSide">S</div><div class="profile-copy"><b id="profileName">Your account</b><small>Personal workspace</small></div><span>•••</span></button><div id="profileMenu" class="profile-menu" hidden><button data-action="signout">↗ &nbsp; Sign out</button></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="mobile-topbar"><div class="brand-mark">C.</div><strong>CONTENT DESK</strong><button data-action="profile">•••</button><div id="mobileProfileMenu" class="mobile-menu" hidden><span id="mobileEmail"></span><button data-action="signout">Sign out</button></div></header>
+      <div class="topline"><div class="breadcrumb"><span>WORKSPACE</span><span>/</span><b id="crumb">TODAY</b></div><div class="topline-right"><i class="live-dot"></i> SAVED TO YOUR ACCOUNT <span class="top-avatar" id="avatarTop">S</span></div></div>
+      <div id="pageContent" class="page-content"></div>
+    </main>
+    <nav class="mobile-nav">
+      <button class="mobile-nav-item active" data-tab="today"><b>▦</b><span>Today</span></button>
+      <button class="mobile-nav-item" data-tab="calendar"><b>▤</b><span>Calendar</span></button>
+      <button class="mobile-add" data-action="new">＋</button>
+      <button class="mobile-nav-item" data-tab="library"><b>▧</b><span>Library</span></button>
+      <button class="mobile-nav-item" data-tab="reminders"><b>◷</b><span>Reminders</span></button>
+    </nav>
+  </div>
+  <div id="modalRoot"></div><div id="toast" class="toast" hidden></div>
+  <script src="/app.js" defer></script>
+</body>
 </html>

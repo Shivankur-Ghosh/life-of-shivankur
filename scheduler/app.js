@@ -150,6 +150,8 @@ function applyTheme(theme) {
   const allowed = ['obsidian', 'silver', 'paper'];
   const selected = allowed.includes(theme) ? theme : 'obsidian';
   document.documentElement.dataset.theme = selected;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.content = selected === 'paper' ? '#f1eee6' : selected === 'silver' ? '#090a0b' : '#111310';
   try { localStorage.setItem('dums-theme', selected); } catch {}
   $('.theme-option').forEach((button) => {
     const active = button.dataset.themeChoice === selected;

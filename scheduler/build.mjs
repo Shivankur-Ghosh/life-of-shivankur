@@ -1,7 +1,7 @@
 import { cp, mkdir, copyFile, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 
-for (const file of ['app.js', 'fix.js']) {
+for (const file of ['app.js', 'fix.js', 'demo/demo.js']) {
   const check = spawnSync(process.execPath, ['--check', file], { stdio: 'inherit' });
   if (check.status !== 0) process.exit(check.status || 1);
 }

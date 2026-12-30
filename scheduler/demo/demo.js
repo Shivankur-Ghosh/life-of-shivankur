@@ -18,7 +18,7 @@ const THEMES = [
     "mono": "'Space Mono',monospace",
     "radius": "0px",
     "shadow": "none",
-    "vibe": "Bold · industrial"
+    "vibe": "Masculine · industrial"
   },
   {
     "id": "finox-mono",
@@ -36,7 +36,7 @@ const THEMES = [
     "mono": "'DM Mono',monospace",
     "radius": "6px",
     "shadow": "0 18px 45px rgba(0,0,0,.06)",
-    "vibe": "Clean · monochrome"
+    "vibe": "Masculine · minimal"
   },
   {
     "id": "cyber-lime",
@@ -54,7 +54,7 @@ const THEMES = [
     "mono": "'Space Mono',monospace",
     "radius": "0px",
     "shadow": "0 0 26px rgba(197,255,64,.08)",
-    "vibe": "Sharp · digital"
+    "vibe": "Masculine · digital"
   },
   {
     "id": "rosewood",
@@ -72,7 +72,7 @@ const THEMES = [
     "mono": "'DM Mono',monospace",
     "radius": "18px",
     "shadow": "0 14px 38px rgba(96,49,61,.1)",
-    "vibe": "Soft · romantic"
+    "vibe": "Feminine · romantic"
   },
   {
     "id": "coral-pop",
@@ -90,7 +90,7 @@ const THEMES = [
     "mono": "'DM Mono',monospace",
     "radius": "26px",
     "shadow": "0 18px 36px rgba(190,83,74,.12)",
-    "vibe": "Bright · expressive"
+    "vibe": "Feminine · playful"
   },
   {
     "id": "terracotta-editorial",
@@ -108,7 +108,7 @@ const THEMES = [
     "mono": "'DM Mono',monospace",
     "radius": "2px",
     "shadow": "0 18px 40px rgba(91,44,27,.1)",
-    "vibe": "Warm · editorial"
+    "vibe": "Feminine · editorial"
   }
 ];
 const dateFrom=(offset,hour=18,minute=30)=>{const d=new Date();d.setHours(hour,minute,0,0);d.setDate(d.getDate()+offset);return d.toISOString()};

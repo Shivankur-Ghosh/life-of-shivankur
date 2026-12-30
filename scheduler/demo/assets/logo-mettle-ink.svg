@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">DUM3 S#!T — Mettle Ink</title><desc id="desc">Circular DUM3 S#!T badge with the by Life of Shivankur ring.</desc>
+<rect width="512" height="512" fill="#0d0d0e"/><g opacity=".16" stroke="#f4f0e9" fill="none"><path d="M28 112h18M28 112v18M484 112h-18M484 112v18M28 382h18M28 382v-18M484 382h-18M484 382v-18" stroke-width="2"/></g>
+<circle cx="256" cy="232" r="220" fill="none" stroke="#f4f0e9" stroke-width="2.2"/>
+<circle cx="256" cy="232" r="168" fill="none" stroke="#f4f0e9" stroke-width="4"/>
+<circle cx="76" cy="286" r="6.5" fill="#e24b2c"/><circle cx="436" cy="286" r="6.5" fill="#e24b2c"/>
+<path id="byline" d="M 76 286 A 190 190 0 0 0 436 286" fill="none"/>
+<g text-anchor="middle" fill="#f4f0e9" font-family="Impact, Arial Black, sans-serif">
+  <path d="M207 123l12-39 34 27 34-32 18 46-49 18Z" fill="none" stroke="#e24b2c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M219 122l37 4 34-8" fill="none" stroke="#e24b2c" stroke-width="4" stroke-linecap="round"/>
+  <text x="256" y="222" font-size="73" font-weight="800" letter-spacing="-2" font-style="italic">DUM3</text>
+  <text x="256" y="302" font-size="78" font-weight="800" letter-spacing="-2" font-style="italic" fill="#e24b2c">S#!T</text>
+  <path d="M180 332q75 19 150-2" fill="none" stroke="#e24b2c" stroke-width="7" stroke-linecap="round"/>
+  <text font-size="21" font-weight="700" letter-spacing="2.1" dy="7"><textPath xlink:href="#byline" startOffset="50%" text-anchor="middle">by life of shivankur</textPath></text>
+  <text x="256" y="493" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#f4f0e9">METTLE INK</text>
+</g></svg>

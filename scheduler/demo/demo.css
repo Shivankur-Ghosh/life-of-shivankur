@@ -43,3 +43,24 @@
 :root[data-layout="literary"] .page-head h1,:root[data-layout="literary"] .panel h2{font-weight:500;letter-spacing:-.035em}
 :root[data-layout="literary"] .panel-head{border-bottom:1px solid var(--line);padding-bottom:12px}
 @media(max-width:780px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-option{min-height:86px}}
+
+/* Theme-linked circular badge identities */
+.brand{gap:12px;align-items:center}
+.brand-logo{width:64px;height:64px;object-fit:contain;flex:0 0 auto;border-radius:50%;background:var(--paper);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.mobile-brand-logo{width:42px;height:42px}
+.theme-trigger{gap:8px}
+.theme-trigger-logo{width:29px;height:29px;object-fit:contain;border-radius:50%;background:var(--paper)}
+.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.theme-option{display:grid;grid-template-columns:1fr auto;align-items:start;gap:7px;padding:8px;min-height:150px}
+.theme-option[aria-pressed=true]{padding:7px}
+.theme-preview{grid-column:1/-1;display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1/1;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:calc(var(--radius)*.45);overflow:hidden}
+.theme-preview img{width:100%;height:100%;object-fit:contain;display:block}
+.theme-name{font-size:10px;align-self:center}
+.theme-vibe{grid-column:1/-1;font:7px var(--mono);letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.theme-option[aria-pressed=true] .theme-vibe{color:var(--accent)}
+@media(max-width:780px){
+ .brand-logo{width:44px;height:44px}
+ .mobile-brand-logo{width:36px;height:36px}
+ .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .theme-option{min-height:132px}
+}

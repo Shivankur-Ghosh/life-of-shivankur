@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">DUM3 S#!T — Rosewood</title><desc id="desc">Circular DUM3 S#!T badge with the by Life of Shivankur ring.</desc>
+<rect width="512" height="512" fill="#f1e5e3"/><g fill="none" stroke="#9c5364" stroke-width="2" opacity=".55"><path d="M385 76c-4 30-22 47-43 64m18-32c-1-16 5-25 17-33m-31 54c-15-8-24-20-25-36m-7 58c-15-4-23-13-27-27" stroke-linecap="round"/><path d="M350 92c-14-9-19-20-17-31 12 3 20 13 17 31ZM329 122c-15-1-24-9-28-22 14-2 24 6 28 22ZM363 108c0-14 7-23 20-27 1 13-6 23-20 27Z" fill="#c98a9a" fill-opacity=".18"/></g>
+<circle cx="256" cy="232" r="220" fill="none" stroke="#38262b" stroke-width="2.2"/>
+<circle cx="256" cy="232" r="168" fill="none" stroke="#38262b" stroke-width="4"/>
+<circle cx="76" cy="286" r="6.5" fill="#9c5364"/><circle cx="436" cy="286" r="6.5" fill="#9c5364"/>
+<path id="byline" d="M 76 286 A 190 190 0 0 0 436 286" fill="none"/>
+<g text-anchor="middle" fill="#38262b" font-family="Georgia, 'Times New Roman', serif">
+  <path d="M207 123l12-39 34 27 34-32 18 46-49 18Z" fill="none" stroke="#9c5364" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M219 122l37 4 34-8" fill="none" stroke="#9c5364" stroke-width="4" stroke-linecap="round"/>
+  <text x="256" y="222" font-size="73" font-weight="700" letter-spacing="0" >DUM3</text>
+  <text x="256" y="302" font-size="78" font-weight="700" letter-spacing="0"  fill="#9c5364">S#!T</text>
+  <path d="M180 332q75 19 150-2" fill="none" stroke="#9c5364" stroke-width="7" stroke-linecap="round"/>
+  <text font-size="21" font-weight="700" letter-spacing="2.1" dy="7"><textPath xlink:href="#byline" startOffset="50%" text-anchor="middle">by life of shivankur</textPath></text>
+  <text x="256" y="493" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#593742">ROSEWOOD</text>
+</g></svg>

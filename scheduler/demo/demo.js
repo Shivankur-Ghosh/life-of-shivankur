@@ -142,6 +142,7 @@ let libraryFilter="all";
 let chat=[{role:"assistant",text:"Hey, I’m BLAZE. Think of me as a creative co-pilot for the work behind your content. I can help shape an idea, find an angle or turn a rough thought into a usable brief."}];
 let toastTimer=null;
 const statusLabel={idea:"Idea",draft:"Draft",ready:"Ready to schedule",scheduled:"Scheduled",published:"Published"};
+const THEME_LOGOS={"mettle-ink":"./assets/logo-mettle-ink.svg","finox-mono":"./assets/logo-finox-mono.svg","cyber-lime":"./assets/logo-cyber-lime.svg","rosewood":"./assets/logo-rosewood.svg","coral-pop":"./assets/logo-coral-pop.svg","terracotta-editorial":"./assets/logo-terracotta-editorial.svg"};
 function applyTheme(id,save=true){
  const item=THEMES.find(t=>t.id===id)||THEMES[1];
  const root=document.documentElement;
@@ -149,12 +150,15 @@ function applyTheme(id,save=true){
  root.style.setProperty("--paper",item.paper);root.style.setProperty("--ink",item.ink);root.style.setProperty("--muted",item.muted);root.style.setProperty("--line",item.line);root.style.setProperty("--accent",item.accent);root.style.setProperty("--dark",item.dark);root.style.setProperty("--card",item.card);root.style.setProperty("--sans",item.font);root.style.setProperty("--display",item.display);root.style.setProperty("--mono",item.mono);root.style.setProperty("--radius",item.radius);root.style.setProperty("--shadow",item.shadow);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",item.paper);
  $("#themeTriggerLabel").textContent=item.name;
+ const logo=THEME_LOGOS[item.id];
+ ["#brandLogo","#mobileBrandLogo","#themeTriggerLogo"].forEach(selector=>{const image=$(selector);if(image){image.src=logo;image.alt=item.name+" DUM3 S#!T badge";}});
+
  $("#themeTrigger").setAttribute("aria-label","Current theme: "+item.name+". Choose a different theme.");
  $$("#themeGrid [data-theme]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.theme===item.id)));
  if(save){try{localStorage.setItem("dum3-demo-theme",item.id)}catch{}}
 }
 function buildThemeGrid(){
- $("#themeGrid").innerHTML=THEMES.map(t=>'<button class="theme-option" type="button" data-theme="'+t.id+'" aria-pressed="false"><span class="theme-preview" style="--preview-paper:'+t.paper+';--preview-ink:'+t.ink+';--preview-accent:'+t.accent+'"><i></i><b>Aa</b><em></em></span><span class="theme-name">'+t.name+'</span><span class="theme-check">✓</span><small class="theme-vibe">'+t.vibe+'</small></button>').join("");
+ $("#themeGrid").innerHTML=THEMES.map(t=>'<button class="theme-option" type="button" data-theme="'+t.id+'" aria-pressed="false"><span class="theme-preview"><img src="'+THEME_LOGOS[t.id]+'" alt=""></span><span class="theme-name">'+t.name+'</span><span class="theme-check">✓</span><small class="theme-vibe">'+t.vibe+'</small></button>').join("");
  let saved="finox-mono";try{const x=localStorage.getItem("dum3-demo-theme");if(THEMES.some(t=>t.id===x))saved=x}catch{}
  applyTheme(saved,false);
 }

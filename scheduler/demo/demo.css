@@ -64,3 +64,24 @@
  .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .theme-option{min-height:132px}
 }
+
+/* Circle-only logo presentation — the SVG outer ring is the visible boundary. */
+.brand{gap:0;padding:0 7px;justify-content:flex-start}
+.brand-logo{width:74px;height:74px;object-fit:contain;flex:0 0 auto;border:0;border-radius:0;background:transparent;box-shadow:none;display:block}
+.mobile-brand-logo{width:48px;height:48px}
+.theme-trigger-logo{background:transparent;border-radius:0;object-fit:contain}
+.theme-menu{width:min(520px,calc(100vw - 300px))}
+.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.theme-option{display:grid;place-items:center;aspect-ratio:1/1;min-height:0;padding:5px;border:1px solid transparent;border-radius:50%;background:transparent;box-shadow:none}
+.theme-option:hover{background:transparent;border-color:var(--line)}
+.theme-option[aria-pressed=true]{padding:5px;border:1px solid var(--accent);background:transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.theme-preview{display:block;grid-column:auto;width:100%;height:auto;aspect-ratio:1/1;padding:0;overflow:visible;border:0;border-radius:0;background:transparent}
+.theme-preview img{display:block;width:100%;height:100%;object-fit:contain;border:0;border-radius:0;background:transparent}
+.theme-name,.theme-vibe,.theme-check{display:none!important}
+@media(max-width:780px){
+ .brand-logo{width:54px;height:54px}
+ .mobile-brand-logo{width:42px;height:42px}
+ .theme-menu{width:min(430px,calc(100vw - 82px))}
+ .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .theme-option{min-height:0}
+}

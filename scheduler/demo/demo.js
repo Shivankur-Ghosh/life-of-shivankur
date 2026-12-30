@@ -158,7 +158,7 @@ function applyTheme(id,save=true){
  if(save){try{localStorage.setItem("dum3-demo-theme",item.id)}catch{}}
 }
 function buildThemeGrid(){
- $("#themeGrid").innerHTML=THEMES.map(t=>'<button class="theme-option" type="button" data-theme="'+t.id+'" aria-pressed="false"><span class="theme-preview"><img src="'+THEME_LOGOS[t.id]+'" alt=""></span><span class="theme-name">'+t.name+'</span><span class="theme-check">✓</span><small class="theme-vibe">'+t.vibe+'</small></button>').join("");
+ $("#themeGrid").innerHTML=THEMES.map(t=>'<button class="theme-option" type="button" data-theme="'+t.id+'" aria-label="Choose '+t.name+' theme" title="'+t.name+'" aria-pressed="false"><span class="theme-preview"><img src="'+THEME_LOGOS[t.id]+'" alt="'+t.name+' DUM3 S#!T circular logo"></span></button>').join("");
  let saved="finox-mono";try{const x=localStorage.getItem("dum3-demo-theme");if(THEMES.some(t=>t.id===x))saved=x}catch{}
  applyTheme(saved,false);
 }

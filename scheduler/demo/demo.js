@@ -2,24 +2,114 @@ const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const DAY = 86400000;
 const THEMES = [
-  {id:"mettle-ink",name:"Mettle Ink",layout:"industrial",paper:"#0d0d0e",ink:"#f4f0e9",muted:"#b0a9a0",line:"#49433f",accent:"#e24b2c",dark:"#060607",card:"#191817",font:"'Archivo',Arial,sans-serif",display:"'Bebas Neue','Arial Narrow',sans-serif",mono:"'Space Mono',monospace",radius:"0px",shadow:"none"},
-  {id:"beige-studio",name:"Beige Studio",layout:"soft",paper:"#eee8dc",ink:"#28231d",muted:"#786f63",line:"#d4cabc",accent:"#8f684b",dark:"#dcd1c1",card:"#f8f4ed",font:"'DM Sans',Arial,sans-serif",display:"'Cormorant Garamond',Georgia,serif",mono:"'DM Mono',monospace",radius:"16px",shadow:"0 12px 36px rgba(67,48,31,.08)"},
-  {id:"finox-mono",name:"Finox Mono",layout:"portrait",paper:"#f5f5f3",ink:"#151515",muted:"#777773",line:"#ddddda",accent:"#55585a",dark:"#111111",card:"#ffffff",font:"'Archivo',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'DM Mono',monospace",radius:"6px",shadow:"0 18px 45px rgba(0,0,0,.06)"},
-  {id:"swiss-grid",name:"Swiss Grid",layout:"swiss",paper:"#ffffff",ink:"#101010",muted:"#626262",line:"#d8d8d8",accent:"#e6352b",dark:"#101010",card:"#fafafa",font:"'Archivo',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'Space Mono',monospace",radius:"0px",shadow:"none"},
-  {id:"brutalist-signal",name:"Brutalist Signal",layout:"brutalist",paper:"#f5f4ee",ink:"#0d0d0d",muted:"#48483f",line:"#101010",accent:"#b8f32b",dark:"#101010",card:"#b8f32b",font:"'Archivo',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'Space Mono',monospace",radius:"0px",shadow:"6px 6px 0 #101010"},
-  {id:"terracotta-editorial",name:"Terracotta Editorial",layout:"literary",paper:"#f3e9dc",ink:"#38231c",muted:"#806657",line:"#d7c1b2",accent:"#b64f35",dark:"#552f25",card:"#faf4ec",font:"'Lora',Georgia,serif",display:"'Playfair Display',Georgia,serif",mono:"'DM Mono',monospace",radius:"2px",shadow:"0 18px 40px rgba(91,44,27,.1)"},
-  {id:"forest-chalk",name:"Forest & Chalk",layout:"organic",paper:"#edf0e6",ink:"#18392d",muted:"#60796b",line:"#c5d1c4",accent:"#b56c3b",dark:"#17382b",card:"#f8f8f1",font:"'DM Sans',Arial,sans-serif",display:"'Fraunces',Georgia,serif",mono:"'DM Mono',monospace",radius:"22px",shadow:"0 16px 42px rgba(28,65,48,.1)"},
-  {id:"violet-circuit",name:"Violet Circuit",layout:"digital",paper:"#171329",ink:"#f2efff",muted:"#b7aed8",line:"#443b66",accent:"#8b79ff",dark:"#100d1d",card:"#221c3c",font:"'Space Grotesk',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'Space Mono',monospace",radius:"12px",shadow:"0 0 34px rgba(139,121,255,.12)"},
-  {id:"coral-pop",name:"Coral Pop",layout:"playful",paper:"#fff0e9",ink:"#35201f",muted:"#886663",line:"#f0c6bb",accent:"#f05e52",dark:"#f05e52",card:"#ffffff",font:"'DM Sans',Arial,sans-serif",display:"'Fraunces',Georgia,serif",mono:"'DM Mono',monospace",radius:"26px",shadow:"0 18px 36px rgba(190,83,74,.12)"},
-  {id:"solar-club",name:"Solar Club",layout:"poster",paper:"#ffdf55",ink:"#241d19",muted:"#65523c",line:"#2b251e",accent:"#1649cd",dark:"#ed6a2e",card:"#fff0a0",font:"'Archivo',Arial,sans-serif",display:"'Bebas Neue','Arial Narrow',sans-serif",mono:"'Space Mono',monospace",radius:"0px",shadow:"7px 7px 0 #241d19"},
-  {id:"bordeaux",name:"Bordeaux",layout:"luxury",paper:"#2a121d",ink:"#f4e9df",muted:"#c9afa8",line:"#68414b",accent:"#d6a66b",dark:"#190b12",card:"#3a1c2b",font:"'Cormorant Garamond',Georgia,serif",display:"'Cormorant Garamond',Georgia,serif",mono:"'DM Mono',monospace",radius:"2px",shadow:"0 18px 45px rgba(0,0,0,.2)"},
-  {id:"atlantic-blue",name:"Atlantic Blue",layout:"corporate",paper:"#edf3f7",ink:"#172d42",muted:"#5f7487",line:"#cbd9e4",accent:"#2879ab",dark:"#173b59",card:"#ffffff",font:"'Archivo',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'DM Mono',monospace",radius:"8px",shadow:"0 10px 30px rgba(22,56,82,.07)"},
-  {id:"copperline",name:"Copperline",layout:"architectural",paper:"#e8e2d7",ink:"#292622",muted:"#746b5e",line:"#c8bba7",accent:"#a45d36",dark:"#302d28",card:"#f4efe7",font:"'Archivo',Arial,sans-serif",display:"'Playfair Display',Georgia,serif",mono:"'DM Mono',monospace",radius:"0px",shadow:"0 12px 30px rgba(44,33,25,.08)"},
-  {id:"memphis-90",name:"Memphis 90",layout:"memphis",paper:"#fff4e9",ink:"#24233d",muted:"#615e7c",line:"#262440",accent:"#ff5ca8",dark:"#4b4bc4",card:"#f7edff",font:"'DM Sans',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'Space Mono',monospace",radius:"18px",shadow:"5px 5px 0 #282641"},
-  {id:"cyber-lime",name:"Cyber Lime",layout:"cyber",paper:"#090d0b",ink:"#d8f4d9",muted:"#91aa95",line:"#314735",accent:"#c5ff40",dark:"#050806",card:"#111a13",font:"'Space Grotesk',Arial,sans-serif",display:"'Space Grotesk',Arial,sans-serif",mono:"'Space Mono',monospace",radius:"0px",shadow:"0 0 26px rgba(197,255,64,.08)"},
-  {id:"sunday-journal",name:"Sunday Journal",layout:"newspaper",paper:"#f7f4ed",ink:"#24221e",muted:"#6d6960",line:"#c8c2b7",accent:"#b33a30",dark:"#24221e",card:"#fffdf8",font:"'Lora',Georgia,serif",display:"'Playfair Display',Georgia,serif",mono:"'DM Mono',monospace",radius:"0px",shadow:"none"},
-  {id:"rosewood",name:"Rosewood",layout:"romantic",paper:"#f1e5e3",ink:"#38262b",muted:"#816a70",line:"#d6c1c2",accent:"#9c5364",dark:"#593742",card:"#fbf4f1",font:"'DM Sans',Arial,sans-serif",display:"'Cormorant Garamond',Georgia,serif",mono:"'DM Mono',monospace",radius:"18px",shadow:"0 14px 38px rgba(96,49,61,.1)"},
-  {id:"jade-modern",name:"Jade Modern",layout:"sculptural",paper:"#e7eee7",ink:"#18372e",muted:"#607c71",line:"#c4d3c8",accent:"#d18a48",dark:"#164133",card:"#f7faf6",font:"'Archivo',Arial,sans-serif",display:"'Fraunces',Georgia,serif",mono:"'DM Mono',monospace",radius:"4px",shadow:"0 18px 42px rgba(19,61,45,.08)"}
+  {
+    "id": "mettle-ink",
+    "name": "Mettle Ink",
+    "layout": "industrial",
+    "paper": "#0d0d0e",
+    "ink": "#f4f0e9",
+    "muted": "#b0a9a0",
+    "line": "#49433f",
+    "accent": "#e24b2c",
+    "dark": "#060607",
+    "card": "#191817",
+    "font": "'Archivo',Arial,sans-serif",
+    "display": "'Bebas Neue','Arial Narrow',sans-serif",
+    "mono": "'Space Mono',monospace",
+    "radius": "0px",
+    "shadow": "none",
+    "vibe": "Bold · industrial"
+  },
+  {
+    "id": "finox-mono",
+    "name": "Finox Mono",
+    "layout": "portrait",
+    "paper": "#f5f5f3",
+    "ink": "#151515",
+    "muted": "#777773",
+    "line": "#ddddda",
+    "accent": "#55585a",
+    "dark": "#111111",
+    "card": "#ffffff",
+    "font": "'Archivo',Arial,sans-serif",
+    "display": "'Space Grotesk',Arial,sans-serif",
+    "mono": "'DM Mono',monospace",
+    "radius": "6px",
+    "shadow": "0 18px 45px rgba(0,0,0,.06)",
+    "vibe": "Clean · monochrome"
+  },
+  {
+    "id": "cyber-lime",
+    "name": "Cyber Lime",
+    "layout": "cyber",
+    "paper": "#090d0b",
+    "ink": "#d8f4d9",
+    "muted": "#91aa95",
+    "line": "#314735",
+    "accent": "#c5ff40",
+    "dark": "#050806",
+    "card": "#111a13",
+    "font": "'Space Grotesk',Arial,sans-serif",
+    "display": "'Space Grotesk',Arial,sans-serif",
+    "mono": "'Space Mono',monospace",
+    "radius": "0px",
+    "shadow": "0 0 26px rgba(197,255,64,.08)",
+    "vibe": "Sharp · digital"
+  },
+  {
+    "id": "rosewood",
+    "name": "Rosewood",
+    "layout": "romantic",
+    "paper": "#f1e5e3",
+    "ink": "#38262b",
+    "muted": "#816a70",
+    "line": "#d6c1c2",
+    "accent": "#9c5364",
+    "dark": "#593742",
+    "card": "#fbf4f1",
+    "font": "'DM Sans',Arial,sans-serif",
+    "display": "'Cormorant Garamond',Georgia,serif",
+    "mono": "'DM Mono',monospace",
+    "radius": "18px",
+    "shadow": "0 14px 38px rgba(96,49,61,.1)",
+    "vibe": "Soft · romantic"
+  },
+  {
+    "id": "coral-pop",
+    "name": "Coral Pop",
+    "layout": "playful",
+    "paper": "#fff0e9",
+    "ink": "#35201f",
+    "muted": "#886663",
+    "line": "#f0c6bb",
+    "accent": "#f05e52",
+    "dark": "#f05e52",
+    "card": "#ffffff",
+    "font": "'DM Sans',Arial,sans-serif",
+    "display": "'Fraunces',Georgia,serif",
+    "mono": "'DM Mono',monospace",
+    "radius": "26px",
+    "shadow": "0 18px 36px rgba(190,83,74,.12)",
+    "vibe": "Bright · expressive"
+  },
+  {
+    "id": "terracotta-editorial",
+    "name": "Terracotta Editorial",
+    "layout": "literary",
+    "paper": "#f3e9dc",
+    "ink": "#38231c",
+    "muted": "#806657",
+    "line": "#d7c1b2",
+    "accent": "#b64f35",
+    "dark": "#552f25",
+    "card": "#faf4ec",
+    "font": "'Lora',Georgia,serif",
+    "display": "'Playfair Display',Georgia,serif",
+    "mono": "'DM Mono',monospace",
+    "radius": "2px",
+    "shadow": "0 18px 40px rgba(91,44,27,.1)",
+    "vibe": "Warm · editorial"
+  }
 ];
 const dateFrom=(offset,hour=18,minute=30)=>{const d=new Date();d.setHours(hour,minute,0,0);d.setDate(d.getDate()+offset);return d.toISOString()};
 const dayOnly=(offset=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d};
@@ -29,13 +119,20 @@ const timeFmt=value=>new Intl.DateTimeFormat("en-IN",{hour:"numeric",minute:"2-d
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const seedPosts=()=>[
   {id:"p1",title:"The brand is not your logo. It is the decision behind it.",caption:"A useful thought on positioning, consistency and what people actually remember.",hashtags:"#branding #strategy #marketing",platforms:["Instagram","LinkedIn"],format:"Reel",scheduledAt:dateFrom(0,18,30),status:"scheduled"},
-  {id:"p2",title:"A better way to build a weekly content habit",caption:"Make a repeatable practice, not a stressful content treadmill.",hashtags:"#creatorworkflow #content",platforms:["Instagram","YouTube"],format:"Short",scheduledAt:dateFrom(1,19,0),status:"scheduled"},
-  {id:"p3",title:"Three questions that make positioning clearer",caption:"Who is this for? What changes for them? Why should they believe you?",hashtags:"#positioning #brandstrategy",platforms:["LinkedIn"],format:"Story",scheduledAt:dateFrom(3,10,30),status:"ready"},
-  {id:"p4",title:"The messy middle of making something",caption:"A behind-the-scenes note about creative work and momentum.",hashtags:"#creativeprocess",platforms:["Instagram"],format:"Reel",scheduledAt:dateFrom(5,18,0),status:"scheduled"},
-  {id:"p5",title:"What good marketing operations actually looks like",caption:"Systems should make good work easier to repeat.",hashtags:"#marketingops #growth",platforms:["LinkedIn","X"],format:"YouTube video",scheduledAt:dateFrom(8,12,0),status:"scheduled"},
-  {id:"p6",title:"Notes from a very long first draft",caption:"A personal note to turn into a carousel when the idea is ready.",hashtags:"#writing #process",platforms:["Instagram"],format:"Story",scheduledAt:null,status:"draft"},
-  {id:"p7",title:"One idea, six angles",caption:"Repurposing is not copy-paste. It is context.",hashtags:"#contentstrategy",platforms:["Instagram","LinkedIn"],format:"Reel",scheduledAt:null,status:"idea"},
-  {id:"p8",title:"A small reminder about consistency",caption:"Build a rhythm that leaves room for being human.",hashtags:"#creatorlife",platforms:["Instagram"],format:"Short",scheduledAt:null,status:"published"}
+  {id:"p2",title:"A week without content chaos",caption:"A repeatable creator workflow beats a last-minute posting sprint.",hashtags:"#creatorworkflow #contentplanning",platforms:["Instagram","YouTube"],format:"Short",scheduledAt:dateFrom(0,20,0),status:"scheduled"},
+  {id:"p3",title:"Three questions that make positioning clearer",caption:"Who is this for? What changes for them? Why should they believe you?",hashtags:"#positioning #brandstrategy",platforms:["LinkedIn"],format:"Carousel",scheduledAt:dateFrom(2,10,30),status:"ready"},
+  {id:"p4",title:"The messy middle of making something",caption:"A behind-the-scenes note about creative work, uncertainty and momentum.",hashtags:"#creativeprocess #behindthescenes",platforms:["Instagram"],format:"Reel",scheduledAt:dateFrom(3,18,0),status:"scheduled"},
+  {id:"p5",title:"What good marketing operations actually looks like",caption:"Systems should make good work easier to repeat, not harder to start.",hashtags:"#marketingops #growth",platforms:["LinkedIn","X"],format:"YouTube video",scheduledAt:dateFrom(5,12,0),status:"scheduled"},
+  {id:"p6",title:"One idea, six angles",caption:"Repurposing is not copy-paste. It is context, format and audience.",hashtags:"#contentstrategy #repurposing",platforms:["Instagram","LinkedIn"],format:"Carousel",scheduledAt:dateFrom(7,19,0),status:"scheduled"},
+  {id:"p7",title:"A small reminder about consistency",caption:"Build a rhythm that leaves room for being human.",hashtags:"#creatorlife #consistency",platforms:["Instagram"],format:"Story",scheduledAt:dateFrom(9,9,0),status:"scheduled"},
+  {id:"p8",title:"The three-second opening test",caption:"Would someone stop scrolling? Would they understand the promise? Would they stay?",hashtags:"#hooks #shortformvideo",platforms:["Instagram","TikTok"],format:"Reel",scheduledAt:dateFrom(12,18,30),status:"scheduled"},
+  {id:"p9",title:"Notes from a very long first draft",caption:"A personal note to turn into a carousel when the idea is ready.",hashtags:"#writing #process",platforms:["Instagram"],format:"Carousel",scheduledAt:null,status:"draft"},
+  {id:"p10",title:"What I wish I knew before planning a month of content",caption:"A loose outline about batching, energy and keeping space for spontaneity.",hashtags:"#planning #creatorworkflow",platforms:["YouTube"],format:"YouTube video",scheduledAt:null,status:"draft"},
+  {id:"p11",title:"A better brief makes better creative",caption:"The audience, tension, promise and proof belong in the brief.",hashtags:"#creativebrief #marketing",platforms:["LinkedIn"],format:"Text post",scheduledAt:null,status:"idea"},
+  {id:"p12",title:"Why reach is not the whole story",caption:"A short take on attention, relevance and the action after the view.",hashtags:"#socialmedia #metrics",platforms:["LinkedIn","Instagram"],format:"Reel",scheduledAt:null,status:"idea"},
+  {id:"p13",title:"Five tiny ways to make a reel more watchable",caption:"Pacing, framing, captions, one clear idea and a satisfying ending.",hashtags:"#reels #video",platforms:["Instagram","TikTok"],format:"Reel",scheduledAt:dateFrom(-1,17,0),status:"published"},
+  {id:"p14",title:"The best content calendar is the one you use",caption:"A quick reflection on keeping a planning system light enough to maintain.",hashtags:"#contentcalendar #systems",platforms:["LinkedIn"],format:"Text post",scheduledAt:dateFrom(-3,11,0),status:"published"},
+  {id:"p15",title:"A field note from a week of making",caption:"A photo-led post about small observations and creative momentum.",hashtags:"#fieldnotes #creativity",platforms:["Instagram"],format:"Story",scheduledAt:null,status:"draft"}
 ];
 let posts=seedPosts();
 let activeTab="today";
@@ -48,7 +145,7 @@ const statusLabel={idea:"Idea",draft:"Draft",ready:"Ready to schedule",scheduled
 function applyTheme(id,save=true){
  const item=THEMES.find(t=>t.id===id)||THEMES[1];
  const root=document.documentElement;
- root.dataset.theme=item.id;root.dataset.layout=item.layout;
+ root.dataset.theme=item.id;root.dataset.layout=item.layout;root.style.colorScheme=["mettle-ink","cyber-lime"].includes(item.id)?"dark":"light";
  root.style.setProperty("--paper",item.paper);root.style.setProperty("--ink",item.ink);root.style.setProperty("--muted",item.muted);root.style.setProperty("--line",item.line);root.style.setProperty("--accent",item.accent);root.style.setProperty("--dark",item.dark);root.style.setProperty("--card",item.card);root.style.setProperty("--sans",item.font);root.style.setProperty("--display",item.display);root.style.setProperty("--mono",item.mono);root.style.setProperty("--radius",item.radius);root.style.setProperty("--shadow",item.shadow);
  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",item.paper);
  $("#themeTriggerLabel").textContent=item.name;
@@ -57,8 +154,8 @@ function applyTheme(id,save=true){
  if(save){try{localStorage.setItem("dum3-demo-theme",item.id)}catch{}}
 }
 function buildThemeGrid(){
- $("#themeGrid").innerHTML=THEMES.map(t=>'<button class="theme-option" type="button" data-theme="'+t.id+'" aria-pressed="false"><span class="theme-preview" style="--preview-paper:'+t.paper+';--preview-ink:'+t.ink+';--preview-accent:'+t.accent+'"><i></i><b>Aa</b><em></em></span><span class="theme-name">'+t.name+'</span><span class="theme-check">✓</span></button>').join("");
- let saved="beige-studio";try{const x=localStorage.getItem("dum3-demo-theme");if(THEMES.some(t=>t.id===x))saved=x}catch{}
+ $("#themeGrid").innerHTML=THEMES.map(t=>'<button class="theme-option" type="button" data-theme="'+t.id+'" aria-pressed="false"><span class="theme-preview" style="--preview-paper:'+t.paper+';--preview-ink:'+t.ink+';--preview-accent:'+t.accent+'"><i></i><b>Aa</b><em></em></span><span class="theme-name">'+t.name+'</span><span class="theme-check">✓</span><small class="theme-vibe">'+t.vibe+'</small></button>').join("");
+ let saved="finox-mono";try{const x=localStorage.getItem("dum3-demo-theme");if(THEMES.some(t=>t.id===x))saved=x}catch{}
  applyTheme(saved,false);
 }
 function badge(status){return '<span class="status '+esc(status)+'">'+esc(statusLabel[status]||status)+'</span>'}
@@ -198,10 +295,10 @@ document.addEventListener("click",e=>{if(!$("#themeMenu").hidden&&!$("#themeMenu
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){toggleThemeMenu(false);closeComposer()}if((e.key==="n"||e.key==="N")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.matches("input,textarea,select")){e.preventDefault();openComposer()}});
 $("#composerForm").addEventListener("submit",savePost);
 $("#postStatus").addEventListener("change",syncScheduleFields);
-$("#chatForm").addEventListener("submit",handleChat);
-$("#pageContent").addEventListener("submit",e=>e.preventDefault());
+$("#pageContent").addEventListener("submit",e=>{if(e.target.id==="chatForm")handleChat(e);else e.preventDefault();});
 $("#pageContent").addEventListener("input",e=>{if(e.target.id==="librarySearch"){const pos=e.target.selectionStart;render();const input=$("#librarySearch");if(input){input.focus();input.setSelectionRange(pos,pos)}}});
 document.addEventListener("click",e=>{
+ const prompt=e.target.closest("[data-prompt]");if(prompt){const input=$("#chatInput");if(input){input.value=prompt.dataset.prompt;input.focus();}return;}
  const tab=e.target.closest("[data-tab]");if(tab){activeTab=tab.dataset.tab;render();return}
  const action=e.target.closest("[data-action]")?.dataset.action;
  if(action==="new"){openComposer();return}

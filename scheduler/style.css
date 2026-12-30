@@ -253,3 +253,9 @@
   .assistant-layout{grid-template-columns:1fr;gap:9px}.assistant-history-panel{min-height:0;padding:11px}.assistant-history-heading{padding-bottom:8px}.assistant-history-heading h2{font-size:13px}.assistant-history-list{display:flex;gap:5px;overflow:auto;max-height:none;padding-top:7px}.assistant-history-item{width:auto;max-width:180px;flex:0 0 auto;padding:7px}.assistant-history-foot{display:none}.assistant-chat-panel{min-height:570px}.assistant-chat-top{height:54px;flex-basis:54px;padding:0 12px}.assistant-messages{min-height:365px;max-height:50vh;padding:15px 11px}.assistant-message{max-width:96%}.assistant-bubble{font-size:10px;padding:9px 10px}.assistant-suggestion-row{flex-wrap:nowrap;overflow:auto;padding:0 10px 9px}.assistant-suggestion-row button{white-space:nowrap;font-size:8px}.assistant-composer{margin:0 9px 9px}.assistant-composer-actions>span{font-size:7px}.assistant-setup-note{font-size:9px}
   .mobile-nav-item{width:calc((100% - 58px)/5);font-size:7.5px}.mobile-add{width:38px;height:38px;flex:0 0 38px}.mobile-nav{justify-content:space-between;padding-left:5px;padding-right:5px}
 }
+
+
+/* Public product-demo entry point */
+.demo-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#171a16;color:#e8ebe4;text-decoration:none;font-size:11px;font-weight:750;transition:border-color .15s ease,background .15s ease}
+.demo-launch:hover{border-color:var(--lime);background:#1d2218}
+.demo-launch b{color:var(--lime);font-size:14px}
